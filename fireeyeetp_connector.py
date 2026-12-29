@@ -94,17 +94,25 @@ class FireeyeEtpConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key)
+                ), None
 
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -114,7 +122,8 @@ class FireeyeEtpConnector(BaseConnector):
 
         return RetVal(
             action_result.set_status(
-                phantom.APP_ERROR, f"Status Code: {response.status_code}. Error: Empty response and no information in the header"
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Error: Empty response and no information in the header",
             ),
             None,
         )
@@ -147,14 +156,21 @@ class FireeyeEtpConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -164,14 +180,21 @@ class FireeyeEtpConnector(BaseConnector):
             resp_json = r.content
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse response. Error: {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse response. Error: {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -219,7 +242,9 @@ class FireeyeEtpConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
             # Create a URL to connect to
@@ -237,7 +262,12 @@ class FireeyeEtpConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, err), resp_json)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {err}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {err}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -257,14 +287,20 @@ class FireeyeEtpConnector(BaseConnector):
             if not safe_filename or not safe_filename.strip("."):
                 safe_filename = "download.bin"
             file_path = os.path.realpath(os.path.join(temp_dir, safe_filename))
-            if os.path.commonpath([os.path.realpath(temp_dir), file_path]) != os.path.realpath(temp_dir):
-                return action_result.set_status(phantom.APP_ERROR, "Invalid download filename"), None
+            if os.path.commonpath([os.path.realpath(temp_dir), file_path]) != os.path.realpath(
+                temp_dir
+            ):
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Invalid download filename"
+                ), None
 
             with open(file_path, "wb") as file_obj:
                 file_obj.write(data)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, "Error while writing to temporary file", err), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error while writing to temporary file", err
+            ), None
 
         # Adding pcap to vault
         success, message, vault_id = vault.vault_add(container_id, file_path, safe_filename)
@@ -273,7 +309,9 @@ class FireeyeEtpConnector(BaseConnector):
         try:
             os.rmdir(temp_dir)
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Unable to remove temporary directory"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to remove temporary directory"
+            ), None
 
         # Updating data with vault details
         if success:
@@ -301,7 +339,9 @@ class FireeyeEtpConnector(BaseConnector):
         items_list = list()
 
         while True:
-            ret_val, items = self._make_rest_call(endpoint, action_result, json=data, method=method, **kwargs)
+            ret_val, items = self._make_rest_call(
+                endpoint, action_result, json=data, method=method, **kwargs
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
@@ -309,7 +349,9 @@ class FireeyeEtpConnector(BaseConnector):
                 try:
                     limit = items.get("meta", {}).get("total") - len(items_list)
                 except Exception:
-                    return action_result.set_status(phantom.APP_ERROR, "Unable to process response"), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Unable to process response"
+                    ), None
 
             if items.get("data"):
                 for item in items.get("data"):
@@ -320,11 +362,17 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 if limit and items.get("meta", {}).get("total") >= limit:
                     if endpoint == FIREETEETP_LIST_ALERTS_ENDPOINT:
-                        data["fromLastModifiedOn"] = items.get("meta", {}).get("fromLastModifiedOn", {}).get("end")
+                        data["fromLastModifiedOn"] = (
+                            items.get("meta", {}).get("fromLastModifiedOn", {}).get("end")
+                        )
                     elif endpoint == FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT:
-                        data["attributes"]["date"]["to_date"] = items.get("meta", {}).get("timestamp_quarantine")
+                        data["attributes"]["date"]["to_date"] = items.get("meta", {}).get(
+                            "timestamp_quarantine"
+                        )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Unable to process response"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Unable to process response"
+                ), None
 
             if limit <= 0:
                 break
@@ -347,7 +395,9 @@ class FireeyeEtpConnector(BaseConnector):
         items_list = list()
 
         while limit > 0:
-            ret_val, items = self._make_rest_call(endpoint, action_result, json=data, method=method, **kwargs)
+            ret_val, items = self._make_rest_call(
+                endpoint, action_result, json=data, method=method, **kwargs
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
@@ -361,12 +411,16 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 if limit and items.get("meta", {}).get("total") >= limit:
                     limit = limit - items.get("meta", {}).get("total")
-                    data["fromLastModifiedOn"] = items.get("meta", {}).get("fromLastModifiedOn", {}).get("end")
+                    data["fromLastModifiedOn"] = (
+                        items.get("meta", {}).get("fromLastModifiedOn", {}).get("end")
+                    )
 
                 if items.get("meta", {}).get("total") < limit:
                     break
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Unable to access attributes of items response"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Unable to access attributes of items response"
+                ), None
 
         return phantom.APP_SUCCESS, items_list
 
@@ -413,7 +467,9 @@ class FireeyeEtpConnector(BaseConnector):
         data["size"] = size
 
         # Check the 'legacy_id' parameter
-        ret_val, legacy_id = self._validate_integer(action_result, param.get("legacy_id"), LEGACY_ID_KEY, True)
+        ret_val, legacy_id = self._validate_integer(
+            action_result, param.get("legacy_id"), LEGACY_ID_KEY, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if legacy_id:
@@ -430,7 +486,9 @@ class FireeyeEtpConnector(BaseConnector):
             data["attributes"]["email_status"] = email_status_param
 
         # Check the 'num_days' parameter
-        ret_val, num_days = self._validate_integer(action_result, param.get("num_days"), NUM_DAYS_KEY, True)
+        ret_val, num_days = self._validate_integer(
+            action_result, param.get("num_days"), NUM_DAYS_KEY, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         # Check and calculate the timestamp to filter by
@@ -440,7 +498,9 @@ class FireeyeEtpConnector(BaseConnector):
                 date = timestamp.strftime("%Y-%m-%dT%H:%M:%S.000")
                 data["fromLastModifiedOn"] = date
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'num_days' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in 'num_days' action parameter"
+            )
 
         endpoint = FIREETEETP_LIST_ALERTS_ENDPOINT
 
@@ -464,9 +524,13 @@ class FireeyeEtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = FIREETEETP_GET_ALERT_ENDPOINT.format(alertId=quote_etp_identifier(param.get("alert_id")))
+            endpoint = FIREETEETP_GET_ALERT_ENDPOINT.format(
+                alertId=quote_etp_identifier(param.get("alert_id"))
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter"
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result)
@@ -514,9 +578,14 @@ class FireeyeEtpConnector(BaseConnector):
 
         etp_message_id_param = param["etp_message_id"]
         try:
-            endpoint = FIREETEETP_GET_MESSAGE_ATTRIBUTES_ENDPOINT.format(etp_message_id=quote_etp_identifier(etp_message_id_param))
+            endpoint = FIREETEETP_GET_MESSAGE_ATTRIBUTES_ENDPOINT.format(
+                etp_message_id=quote_etp_identifier(etp_message_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_id' action parameter",
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result)
@@ -578,9 +647,14 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 lastModifiedDateTime = modified_date_param.strip()
                 lastModifiedDateTime = datetime.strptime(lastModifiedDateTime, "%Y-%m-%dT%H:%M:%S")
-                params["attributes"]["lastModifiedDateTime"] = {"value": lastModifiedDateTime.strftime("%Y-%m-%dT%H:%M:%S"), "filter": ">="}
+                params["attributes"]["lastModifiedDateTime"] = {
+                    "value": lastModifiedDateTime.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "filter": ">=",
+                }
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, ERR_ISO_FORMAT.format("modified_date"))
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_ISO_FORMAT.format("modified_date")
+                )
 
         recipients_param = param.get("recipients")
         if recipients_param:
@@ -588,10 +662,20 @@ class FireeyeEtpConnector(BaseConnector):
                 recipients = [x.strip() for x in recipients_param.split(",")]
                 recipients = [_f for _f in recipients if _f]
                 if not recipients:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'recipients' action parameter")
-                params["attributes"]["recipients"] = {"value": recipients, "filter": "in", "includes": ["SMTP", "HEADER"]}
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'recipients' action parameter",
+                    )
+                params["attributes"]["recipients"] = {
+                    "value": recipients,
+                    "filter": "in",
+                    "includes": ["SMTP", "HEADER"],
+                }
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'recipients' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a valid value in 'recipients' action parameter",
+                )
 
         sender_param = param.get("sender")
         if sender_param:
@@ -599,10 +683,19 @@ class FireeyeEtpConnector(BaseConnector):
                 sender = [x.strip() for x in sender_param.split(",")]
                 sender = [_f for _f in sender if _f]
                 if not sender:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'sender' action parameter")
-                params["attributes"]["fromEmail"] = {"value": sender, "filter": "in", "includes": ["SMTP", "HEADER"]}
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'sender' action parameter",
+                    )
+                params["attributes"]["fromEmail"] = {
+                    "value": sender,
+                    "filter": "in",
+                    "includes": ["SMTP", "HEADER"],
+                }
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'sender' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'sender' action parameter"
+                )
 
         status_param = param.get("status")
         if status_param:
@@ -610,10 +703,15 @@ class FireeyeEtpConnector(BaseConnector):
                 status = [x.strip() for x in status_param.split(",")]
                 status = [_f for _f in status if _f]
                 if not status:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'status' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'status' action parameter",
+                    )
                 params["attributes"]["status"] = {"value": status, "filter": "in"}
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'status' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'status' action parameter"
+                )
 
         tags_param = param.get("tags")
         if tags_param:
@@ -621,10 +719,14 @@ class FireeyeEtpConnector(BaseConnector):
                 tags = [x.strip() for x in tags_param.split(",")]
                 tags = [_f for _f in tags if _f]
                 if not tags:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter"
+                    )
                 params["attributes"]["tags"] = {"value": tags, "filter": "in"}
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter"
+                )
 
         subject_param = param.get("subject")
         if subject_param:
@@ -638,10 +740,15 @@ class FireeyeEtpConnector(BaseConnector):
                 domains = [x.strip() for x in domains_param.split(",")]
                 domains = [_f for _f in domains if _f]
                 if not domains:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'domains' action parameter",
+                    )
                 params["attributes"]["domains"] = domains
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter"
+                )
 
         # Check the 'size' parameter
         ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY, True)
@@ -654,7 +761,9 @@ class FireeyeEtpConnector(BaseConnector):
         endpoint = FIREETEETP_LIST_MESSAGE_ATTRIBUTES_ENDPOINT
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=params)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="post", json=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -674,9 +783,14 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"raw_email_{etp_message_id_param}.txt"
-            endpoint = FIREETEETP_GET_EMAIL_ENDPOINT.format(etp_message_id=quote_etp_identifier(etp_message_id_param))
+            endpoint = FIREETEETP_GET_EMAIL_ENDPOINT.format(
+                etp_message_id=quote_etp_identifier(etp_message_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_id' action parameter",
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result)
@@ -684,7 +798,9 @@ class FireeyeEtpConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_file_to_vault(response, filename, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_file_to_vault(
+            response, filename, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -707,17 +823,25 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_pcap.zip"
-            endpoint = FIREETEETP_GET_ALERT_PCAP_FILES_ENDPOINT.format(alertId=quote_etp_identifier(alert_id_param))
+            endpoint = FIREETEETP_GET_ALERT_PCAP_FILES_ENDPOINT.format(
+                alertId=quote_etp_identifier(alert_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter"
+            )
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=data, stream=True)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="post", json=data, stream=True
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_file_to_vault(response, filename, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_file_to_vault(
+            response, filename, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -739,17 +863,25 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_malware.zip"
-            endpoint = FIREETEETP_GET_ALERT_MALWARE_FILES_ENDPOINT.format(alertId=quote_etp_identifier(alert_id_param))
+            endpoint = FIREETEETP_GET_ALERT_MALWARE_FILES_ENDPOINT.format(
+                alertId=quote_etp_identifier(alert_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter"
+            )
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=data, stream=True)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="post", json=data, stream=True
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_file_to_vault(response, filename, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_file_to_vault(
+            response, filename, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -771,17 +903,25 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_case.zip"
-            endpoint = FIREETEETP_GET_ALERT_CASE_FILES_ENDPOINT.format(alertId=quote_etp_identifier(alert_id_param))
+            endpoint = FIREETEETP_GET_ALERT_CASE_FILES_ENDPOINT.format(
+                alertId=quote_etp_identifier(alert_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid value in 'alert_id' action parameter"
+            )
 
         # make rest call
-        ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=data, stream=True)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, method="post", json=data, stream=True
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_file_to_vault(response, filename, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_file_to_vault(
+            response, filename, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -805,7 +945,8 @@ class FireeyeEtpConnector(BaseConnector):
 
             if not move_to_param:
                 action_result.set_status(
-                    phantom.APP_ERROR, "If the parameter 'action_override' is enabled the 'move_to' parameter also needs to be filled out"
+                    phantom.APP_ERROR,
+                    "If the parameter 'action_override' is enabled the 'move_to' parameter also needs to be filled out",
                 )
                 return action_result.get_status()
             else:
@@ -814,7 +955,10 @@ class FireeyeEtpConnector(BaseConnector):
         try:
             data["message_ids"] = ",".join(param["etp_message_ids"])
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_ids' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_ids' action parameter",
+            )
 
         endpoint = FIREETEETP_REMEDIATE_EMAILS_ENDPOINT
 
@@ -838,9 +982,14 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"quarantined_email_{etp_message_id_param}.txt"
-            endpoint = FIREEYEETP_GET_QUARANTINED_EMAIL_ENDPOINT.format(etp_message_id=quote_etp_identifier(etp_message_id_param))
+            endpoint = FIREEYEETP_GET_QUARANTINED_EMAIL_ENDPOINT.format(
+                etp_message_id=quote_etp_identifier(etp_message_id_param)
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_id' action parameter",
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result)
@@ -848,7 +997,9 @@ class FireeyeEtpConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, vault_details = self._save_file_to_vault(response, filename, self.get_container_id(), action_result)
+        ret_val, vault_details = self._save_file_to_vault(
+            response, filename, self.get_container_id(), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -870,14 +1021,22 @@ class FireeyeEtpConnector(BaseConnector):
             ids = [x.strip() for x in etp_message_id_param.split(",")]
             ids = [_f for _f in ids if _f]
             if not ids:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a valid value in 'etp_message_id' action parameter",
+                )
             if len(ids) > 1:
                 data["message_ids"] = ",".join(ids)
                 endpoint = FIREEYEETP_BULK_RELEASE_QUARANTINE_EMAILS_ENDPOINT
             else:
-                endpoint = FIREEYEETP_RELEASE_QUARANTINED_EMAIL_ENDPOINT.format(etp_message_id=quote_etp_identifier(ids[0]))
+                endpoint = FIREEYEETP_RELEASE_QUARANTINED_EMAIL_ENDPOINT.format(
+                    etp_message_id=quote_etp_identifier(ids[0])
+                )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_id' action parameter",
+            )
 
         is_not_spam_param = param.get("is_not_spam")
         if is_not_spam_param:
@@ -910,14 +1069,22 @@ class FireeyeEtpConnector(BaseConnector):
             ids = [x.strip() for x in etp_message_id_param.split(",")]
             ids = [_f for _f in ids if _f]
             if not ids:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a valid value in 'etp_message_id' action parameter",
+                )
             if len(ids) > 1:
                 data["message_ids"] = ",".join(ids)
                 endpoint = FIREEYEETP_BULK_DELETE_QUARANTINE_EMAILS_ENDPOINT
             else:
-                endpoint = FIREEYEETP_DELETE_QUARANTINED_EMAIL_ENDPOINT.format(etp_message_id=quote_etp_identifier(ids[0]))
+                endpoint = FIREEYEETP_DELETE_QUARANTINED_EMAIL_ENDPOINT.format(
+                    etp_message_id=quote_etp_identifier(ids[0])
+                )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'etp_message_id' action parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid value in 'etp_message_id' action parameter",
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=data)
@@ -932,13 +1099,17 @@ class FireeyeEtpConnector(BaseConnector):
         # The endpoint called when you are delete 1 specific email produces different output data
         try:
             if resp_data.get("data", {}).get("deleted"):
-                resp_data["data"]["successful_message_ids"] = resp_data.get("data", {}).get("message_ids")
+                resp_data["data"]["successful_message_ids"] = resp_data.get("data", {}).get(
+                    "message_ids"
+                )
                 resp_data["data"]["operation"] = "delete"
                 resp_data["data"]["failed_message_ids"] = []
                 del resp_data["data"]["message_ids"]
                 del resp_data["data"]["deleted"]
             else:
-                resp_data["data"]["failed_message_ids"] = resp_data.get("data", {}).get("message_ids")
+                resp_data["data"]["failed_message_ids"] = resp_data.get("data", {}).get(
+                    "message_ids"
+                )
                 resp_data["data"]["operation"] = "delete"
                 resp_data["data"]["successful_message_ids"] = []
                 del resp_data["data"]["message_ids"]
@@ -978,7 +1149,9 @@ class FireeyeEtpConnector(BaseConnector):
                 data["attributes"]["date"] = {}
                 data["attributes"]["date"]["from_date"] = from_date
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, ERR_ISO_FORMAT.format("from_date"))
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_ISO_FORMAT.format("from_date")
+                )
 
             # Check the 'to_date' parameter
             to_date_param = param.get("to_date")
@@ -993,7 +1166,9 @@ class FireeyeEtpConnector(BaseConnector):
                     data["attributes"]["date"] = {}
                     data["attributes"]["date"]["to_date"] = to_date
                 except Exception:
-                    return action_result.set_status(phantom.APP_ERROR, ERR_ISO_FORMAT.format("to_date"))
+                    return action_result.set_status(
+                        phantom.APP_ERROR, ERR_ISO_FORMAT.format("to_date")
+                    )
 
         # Check the 'domain' parameter
         domains_param = param.get("domains")
@@ -1002,10 +1177,15 @@ class FireeyeEtpConnector(BaseConnector):
                 domains = [x.strip() for x in domains_param.split(",")]
                 domains = [_f for _f in domains if _f]
                 if not domains:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'domains' action parameter",
+                    )
                 data["attributes"]["domains"] = domains
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'domains' action parameter"
+                )
 
         # Check the 'email_server' parameter
         email_server_param = param.get("email_server")
@@ -1018,7 +1198,9 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 data["attributes"]["from"] = from_param.strip()
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'from' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'from' action parameter"
+                )
 
         # Check the 'reason' parameter
         reason_param = param.get("reason")
@@ -1027,10 +1209,15 @@ class FireeyeEtpConnector(BaseConnector):
                 reason = [x.strip() for x in reason_param.split(",")]
                 reason = [_f for _f in reason if _f]
                 if not reason:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'reason' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'reason' action parameter",
+                    )
                 data["attributes"]["reason"] = reason
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'reason' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'reason' action parameter"
+                )
 
         # Check the 'recipients' parameter
         recipients_param = param.get("recipients")
@@ -1039,10 +1226,16 @@ class FireeyeEtpConnector(BaseConnector):
                 recipients = [x.strip() for x in recipients_param.split(",")]
                 recipients = [_f for _f in recipients if _f]
                 if not recipients:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'recipients' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide a valid value in 'recipients' action parameter",
+                    )
                 data["attributes"]["recipients"] = recipients
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'recipients' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a valid value in 'recipients' action parameter",
+                )
 
         # Check the 'sender_domain' parameter
         sender_domain_param = param.get("sender_domain")
@@ -1050,7 +1243,10 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 data["attributes"]["sender_domain"] = sender_domain_param.strip()
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'sender_domain' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide a valid value in 'sender_domain' action parameter",
+                )
 
         # Check the 'subject' parameter
         subject_param = param.get("subject")
@@ -1058,7 +1254,9 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 data["attributes"]["subject"] = subject_param.strip()
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'subject' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'subject' action parameter"
+                )
 
         # Check the 'tags' parameter
         tags_param = param.get("tags")
@@ -1067,11 +1265,15 @@ class FireeyeEtpConnector(BaseConnector):
                 tags = [x.strip() for x in tags_param.split(",")]
                 tags = [_f for _f in tags if _f]
                 if not tags:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter"
+                    )
                 data["attributes"]["tags"] = {}
                 data["attributes"]["tags"]["value"] = tags
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter"
+                )
 
         endpoint = FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT
 
@@ -1106,7 +1308,9 @@ class FireeyeEtpConnector(BaseConnector):
             # Get the endtime from Phantom which is when the action was ran
             timestamp = datetime.utcfromtimestamp(param.get(phantom.APP_JSON_END_TIME) / 1000.0)
         except Exception:
-            self.debug_print("'end_time' in Phantom could not be converted correctly. Use alternative time equal to datetime.utcnow()")
+            self.debug_print(
+                "'end_time' in Phantom could not be converted correctly. Use alternative time equal to datetime.utcnow()"
+            )
         else:
             timestamp = datetime.utcnow()
 
@@ -1115,11 +1319,17 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 # Check the 'container_count' parameter
                 # If container count is not present just get 1
-                ret_val, limit = self._validate_integer(action_result, param.get(phantom.APP_JSON_CONTAINER_COUNT, 1), CONTAINER_COUNT_KEY)
+                ret_val, limit = self._validate_integer(
+                    action_result,
+                    param.get(phantom.APP_JSON_CONTAINER_COUNT, 1),
+                    CONTAINER_COUNT_KEY,
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "The maximum containers is invalid")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "The maximum containers is invalid"
+                )
 
             date = (timestamp - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
             data["fromLastModifiedOn"] = date
@@ -1137,14 +1347,19 @@ class FireeyeEtpConnector(BaseConnector):
             # Try to get the last_ingestion_time from the state file
             # If not get the last x minutes which is determined by the interval
             date = self._state.get(
-                "last_ingestion_time", (datetime.utcnow() - timedelta(minutes=interval_mins)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
+                "last_ingestion_time",
+                (datetime.utcnow() - timedelta(minutes=interval_mins)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3],
             )
             data["fromLastModifiedOn"] = date
 
         endpoint = FIREETEETP_LIST_ALERTS_ENDPOINT
 
         # make rest call
-        ret_val, response = self._paginator2(endpoint, action_result, data, limit=limit, method="post")
+        ret_val, response = self._paginator2(
+            endpoint, action_result, data, limit=limit, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1163,7 +1378,9 @@ class FireeyeEtpConnector(BaseConnector):
                 artifacts = self._create_artifacts(alert=alert)
                 container_dict["artifacts"] = artifacts
 
-                container_creation_status, container_creation_msg, container_id = self.save_container(container=container_dict)
+                container_creation_status, container_creation_msg, container_id = (
+                    self.save_container(container=container_dict)
+                )
 
                 if phantom.is_fail(container_creation_status):
                     self.debug_print(container_creation_msg)
@@ -1218,7 +1435,9 @@ class FireeyeEtpConnector(BaseConnector):
             alert.get("attributes", {}).get("email", {}).get("headers", {}).get("to"),
         )
 
-        name = "Fireeye ETP Alert - {}".format(alert.get("attributes", {}).get("meta", {}).get("last_malware"))
+        name = "Fireeye ETP Alert - {}".format(
+            alert.get("attributes", {}).get("meta", {}).get("last_malware")
+        )
 
         container_dict["name"] = f"{name}"
         container_dict["source_data_identifier"] = self._create_dict_hash(alert)
@@ -1374,7 +1593,10 @@ class FireeyeEtpConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except Exception:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version",
+            )
 
         # get the asset config
         config = self.get_config()
@@ -1406,11 +1628,19 @@ class FireeyeEtpConnector(BaseConnector):
 
     def authenticate(self, config):
         """Authenticate using client id and secret, return the header with bearer token"""
-        if not config.get("client_id") or not config.get("client_secret") or not config.get("auth_scopes"):
-            raise ValueError("One or more of client_id, client_secret or auth_scopes was left unset. Unable to get authentication token.")
+        if (
+            not config.get("client_id")
+            or not config.get("client_secret")
+            or not config.get("auth_scopes")
+        ):
+            raise ValueError(
+                "One or more of client_id, client_secret or auth_scopes was left unset. Unable to get authentication token."
+            )
 
         auth_scopes_split_re = re.compile(r"[\s,]+")
-        auth_scopes_str = " ".join(auth_scopes_split_re.split(config.get("auth_scopes", "").strip()))
+        auth_scopes_str = " ".join(
+            auth_scopes_split_re.split(config.get("auth_scopes", "").strip())
+        )
         auth_headers = {"Content-Type": "application/x-www-form-urlencoded"}
         auth_data = {"grant_type": "client_credentials", "scope": auth_scopes_str}
         response = requests.post(
@@ -1423,7 +1653,9 @@ class FireeyeEtpConnector(BaseConnector):
 
         response_data = response.json()
         if response.status_code != 200:
-            raise ValueError(f"Authentication error: status_code={response.status_code}, data={response_data}")
+            raise ValueError(
+                f"Authentication error: status_code={response.status_code}, data={response_data}"
+            )
         return {"Authorization": f"{response_data['token_type']} {response_data['access_token']}"}
 
     def finalize(self):
@@ -1443,7 +1675,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1476,7 +1710,13 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=FIREETEETP_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=FIREETEETP_DEFAULT_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
