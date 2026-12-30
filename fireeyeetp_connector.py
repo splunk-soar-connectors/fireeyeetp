@@ -32,7 +32,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from fireeyeetp_consts import *
+import fireeyeetp_consts as consts
 from fireeyeetp_path import quote_etp_identifier
 
 
@@ -62,7 +62,7 @@ class FireeyeEtpConnector(BaseConnector):
         """
 
         error_code = None
-        error_msg = ERR_MSG_UNAVAILABLE
+        error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -95,23 +95,23 @@ class FireeyeEtpConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                        phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MSG.format(key)
                 ), None
 
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.POSITIVE_INTEGER_MSG.format(key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -361,11 +361,11 @@ class FireeyeEtpConnector(BaseConnector):
 
             try:
                 if limit and items.get("meta", {}).get("total") >= limit:
-                    if endpoint == FIREETEETP_LIST_ALERTS_ENDPOINT:
+                    if endpoint == consts.FIREETEETP_LIST_ALERTS_ENDPOINT:
                         data["fromLastModifiedOn"] = (
                             items.get("meta", {}).get("fromLastModifiedOn", {}).get("end")
                         )
-                    elif endpoint == FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT:
+                    elif endpoint == consts.FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT:
                         data["attributes"]["date"]["to_date"] = items.get("meta", {}).get(
                             "timestamp_quarantine"
                         )
@@ -438,7 +438,7 @@ class FireeyeEtpConnector(BaseConnector):
 
         data["size"] = 1
 
-        endpoint = FIREETEETP_LIST_ALERTS_ENDPOINT
+        endpoint = consts.FIREETEETP_LIST_ALERTS_ENDPOINT
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result, method="post", data=data)
@@ -459,7 +459,7 @@ class FireeyeEtpConnector(BaseConnector):
         data["attributes"] = {}
 
         # Check the 'size' parameter
-        ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY)
+        ret_val, size = self._validate_integer(action_result, param.get("size"), consts.SIZE_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if size > 200:
@@ -468,7 +468,7 @@ class FireeyeEtpConnector(BaseConnector):
 
         # Check the 'legacy_id' parameter
         ret_val, legacy_id = self._validate_integer(
-            action_result, param.get("legacy_id"), LEGACY_ID_KEY, True
+            action_result, param.get("legacy_id"), consts.LEGACY_ID_KEY, True
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -487,7 +487,7 @@ class FireeyeEtpConnector(BaseConnector):
 
         # Check the 'num_days' parameter
         ret_val, num_days = self._validate_integer(
-            action_result, param.get("num_days"), NUM_DAYS_KEY, True
+            action_result, param.get("num_days"), consts.NUM_DAYS_KEY, True
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -502,7 +502,7 @@ class FireeyeEtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Please provide a valid value in 'num_days' action parameter"
             )
 
-        endpoint = FIREETEETP_LIST_ALERTS_ENDPOINT
+        endpoint = consts.FIREETEETP_LIST_ALERTS_ENDPOINT
 
         # make rest call
         ret_val, response = self._paginator(endpoint, action_result, data, method="post")
@@ -524,7 +524,7 @@ class FireeyeEtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = FIREETEETP_GET_ALERT_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_ALERT_ENDPOINT.format(
                 alertId=quote_etp_identifier(param.get("alert_id"))
             )
         except Exception:
@@ -552,13 +552,13 @@ class FireeyeEtpConnector(BaseConnector):
         data = {}
 
         # Check the 'size' parameter
-        ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY)
+        ret_val, size = self._validate_integer(action_result, param.get("size"), consts.SIZE_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if size > 200:
             size = 200
         data["size"] = size
-        endpoint = FIREETEETP_LIST_MESSAGE_ATTRIBUTES_ENDPOINT
+        endpoint = consts.FIREETEETP_LIST_MESSAGE_ATTRIBUTES_ENDPOINT
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result, json=data, method="post")
@@ -578,7 +578,7 @@ class FireeyeEtpConnector(BaseConnector):
 
         etp_message_id_param = param["etp_message_id"]
         try:
-            endpoint = FIREETEETP_GET_MESSAGE_ATTRIBUTES_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_MESSAGE_ATTRIBUTES_ENDPOINT.format(
                 etp_message_id=quote_etp_identifier(etp_message_id_param)
             )
         except Exception:
@@ -614,14 +614,16 @@ class FireeyeEtpConnector(BaseConnector):
             params["downstream_message_id"] = downstream_message_id_param
 
         # Check the 'size' parameter
-        ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY, True)
+        ret_val, size = self._validate_integer(
+            action_result, param.get("size"), consts.SIZE_KEY, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if size > 300:
             size = 300
         params["size"] = size
 
-        endpoint = FIREETEETP_GET_MESSAGE_TRACE_ENDPOINT
+        endpoint = consts.FIREETEETP_GET_MESSAGE_TRACE_ENDPOINT
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result, params=params)
@@ -653,7 +655,7 @@ class FireeyeEtpConnector(BaseConnector):
                 }
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_ISO_FORMAT.format("modified_date")
+                    phantom.APP_ERROR, consts.ERR_ISO_FORMAT.format("modified_date")
                 )
 
         recipients_param = param.get("recipients")
@@ -751,14 +753,16 @@ class FireeyeEtpConnector(BaseConnector):
                 )
 
         # Check the 'size' parameter
-        ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY, True)
+        ret_val, size = self._validate_integer(
+            action_result, param.get("size"), consts.SIZE_KEY, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if size > 300:
             size = 300
         params["size"] = size
 
-        endpoint = FIREETEETP_LIST_MESSAGE_ATTRIBUTES_ENDPOINT
+        endpoint = consts.FIREETEETP_LIST_MESSAGE_ATTRIBUTES_ENDPOINT
 
         # make rest call
         ret_val, response = self._make_rest_call(
@@ -783,7 +787,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"raw_email_{etp_message_id_param}.txt"
-            endpoint = FIREETEETP_GET_EMAIL_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_EMAIL_ENDPOINT.format(
                 etp_message_id=quote_etp_identifier(etp_message_id_param)
             )
         except Exception:
@@ -823,7 +827,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_pcap.zip"
-            endpoint = FIREETEETP_GET_ALERT_PCAP_FILES_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_ALERT_PCAP_FILES_ENDPOINT.format(
                 alertId=quote_etp_identifier(alert_id_param)
             )
         except Exception:
@@ -863,7 +867,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_malware.zip"
-            endpoint = FIREETEETP_GET_ALERT_MALWARE_FILES_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_ALERT_MALWARE_FILES_ENDPOINT.format(
                 alertId=quote_etp_identifier(alert_id_param)
             )
         except Exception:
@@ -903,7 +907,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"{alert_id_param}_case.zip"
-            endpoint = FIREETEETP_GET_ALERT_CASE_FILES_ENDPOINT.format(
+            endpoint = consts.FIREETEETP_GET_ALERT_CASE_FILES_ENDPOINT.format(
                 alertId=quote_etp_identifier(alert_id_param)
             )
         except Exception:
@@ -960,7 +964,7 @@ class FireeyeEtpConnector(BaseConnector):
                 "Please provide a valid value in 'etp_message_ids' action parameter",
             )
 
-        endpoint = FIREETEETP_REMEDIATE_EMAILS_ENDPOINT
+        endpoint = consts.FIREETEETP_REMEDIATE_EMAILS_ENDPOINT
 
         # make rest call
         ret_val, response = self._make_rest_call(endpoint, action_result, method="post", json=data)
@@ -982,7 +986,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Set the file name for the vault
         try:
             filename = f"quarantined_email_{etp_message_id_param}.txt"
-            endpoint = FIREEYEETP_GET_QUARANTINED_EMAIL_ENDPOINT.format(
+            endpoint = consts.FIREEYEETP_GET_QUARANTINED_EMAIL_ENDPOINT.format(
                 etp_message_id=quote_etp_identifier(etp_message_id_param)
             )
         except Exception:
@@ -1027,9 +1031,9 @@ class FireeyeEtpConnector(BaseConnector):
                 )
             if len(ids) > 1:
                 data["message_ids"] = ",".join(ids)
-                endpoint = FIREEYEETP_BULK_RELEASE_QUARANTINE_EMAILS_ENDPOINT
+                endpoint = consts.FIREEYEETP_BULK_RELEASE_QUARANTINE_EMAILS_ENDPOINT
             else:
-                endpoint = FIREEYEETP_RELEASE_QUARANTINED_EMAIL_ENDPOINT.format(
+                endpoint = consts.FIREEYEETP_RELEASE_QUARANTINED_EMAIL_ENDPOINT.format(
                     etp_message_id=quote_etp_identifier(ids[0])
                 )
         except Exception:
@@ -1075,9 +1079,9 @@ class FireeyeEtpConnector(BaseConnector):
                 )
             if len(ids) > 1:
                 data["message_ids"] = ",".join(ids)
-                endpoint = FIREEYEETP_BULK_DELETE_QUARANTINE_EMAILS_ENDPOINT
+                endpoint = consts.FIREEYEETP_BULK_DELETE_QUARANTINE_EMAILS_ENDPOINT
             else:
-                endpoint = FIREEYEETP_DELETE_QUARANTINED_EMAIL_ENDPOINT.format(
+                endpoint = consts.FIREEYEETP_DELETE_QUARANTINED_EMAIL_ENDPOINT.format(
                     etp_message_id=quote_etp_identifier(ids[0])
                 )
         except Exception:
@@ -1130,7 +1134,7 @@ class FireeyeEtpConnector(BaseConnector):
         data["attributes"] = {}
 
         # Check the 'size' parameter
-        ret_val, size = self._validate_integer(action_result, param.get("size"), SIZE_KEY)
+        ret_val, size = self._validate_integer(action_result, param.get("size"), consts.SIZE_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if size > 200:
@@ -1150,7 +1154,7 @@ class FireeyeEtpConnector(BaseConnector):
                 data["attributes"]["date"]["from_date"] = from_date
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_ISO_FORMAT.format("from_date")
+                    phantom.APP_ERROR, consts.ERR_ISO_FORMAT.format("from_date")
                 )
 
             # Check the 'to_date' parameter
@@ -1167,7 +1171,7 @@ class FireeyeEtpConnector(BaseConnector):
                     data["attributes"]["date"]["to_date"] = to_date
                 except Exception:
                     return action_result.set_status(
-                        phantom.APP_ERROR, ERR_ISO_FORMAT.format("to_date")
+                        phantom.APP_ERROR, consts.ERR_ISO_FORMAT.format("to_date")
                     )
 
         # Check the 'domain' parameter
@@ -1275,7 +1279,7 @@ class FireeyeEtpConnector(BaseConnector):
                     phantom.APP_ERROR, "Please provide a valid value in 'tags' action parameter"
                 )
 
-        endpoint = FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT
+        endpoint = consts.FIREEYEETP_LIST_QUARANTINED_EMAILS_ENDPOINT
 
         # make rest call
         ret_val, response = self._paginator(endpoint, action_result, data, method="post")
@@ -1322,7 +1326,7 @@ class FireeyeEtpConnector(BaseConnector):
                 ret_val, limit = self._validate_integer(
                     action_result,
                     param.get(phantom.APP_JSON_CONTAINER_COUNT, 1),
-                    CONTAINER_COUNT_KEY,
+                    consts.CONTAINER_COUNT_KEY,
                 )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
@@ -1354,7 +1358,7 @@ class FireeyeEtpConnector(BaseConnector):
             )
             data["fromLastModifiedOn"] = date
 
-        endpoint = FIREETEETP_LIST_ALERTS_ENDPOINT
+        endpoint = consts.FIREETEETP_LIST_ALERTS_ENDPOINT
 
         # make rest call
         ret_val, response = self._paginator2(
@@ -1587,7 +1591,7 @@ class FireeyeEtpConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {"app_version": self.get_app_json().get("app_version")}
-            return self.set_status(phantom.APP_ERROR, FIREEYEETP_STATE_FILE_CORRUPT_ERR)
+            return self.set_status(phantom.APP_ERROR, consts.FIREEYEETP_STATE_FILE_CORRUPT_ERR)
 
         # Fetching the Python major version
         try:
@@ -1622,7 +1626,7 @@ class FireeyeEtpConnector(BaseConnector):
         # Check to see which instance the user selected. Use the appropriate URL.
         base_url = config.get("base_url").rstrip("/")
 
-        self._base_url = f"{base_url}/{FIREETEETP_API_PATH}"
+        self._base_url = f"{base_url}/{consts.FIREETEETP_API_PATH}"
 
         return phantom.APP_SUCCESS
 
@@ -1644,7 +1648,7 @@ class FireeyeEtpConnector(BaseConnector):
         auth_headers = {"Content-Type": "application/x-www-form-urlencoded"}
         auth_data = {"grant_type": "client_credentials", "scope": auth_scopes_str}
         response = requests.post(
-            FIREEYEETP_AUTH_URL,
+            consts.FIREEYEETP_AUTH_URL,
             headers=auth_headers,
             auth=(config.get("client_id"), config.get("client_secret")),
             data=auth_data,
@@ -1697,7 +1701,7 @@ def main():
             login_url = FireeyeEtpConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=FIREETEETP_DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.FIREETEETP_DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1715,7 +1719,7 @@ def main():
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=FIREETEETP_DEFAULT_TIMEOUT,
+                timeout=consts.FIREETEETP_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
