@@ -1,7 +1,7 @@
 # Fireeye ETP
 
 Publisher: Robert Drouin <br>
-Connector Version: 2.1.2 <br>
+Connector Version: 2.1.3 <br>
 Product Vendor: Fireeye <br>
 Product Name: Fireeye Email Threat Prevention <br>
 Minimum Product Version: 7.0.0
