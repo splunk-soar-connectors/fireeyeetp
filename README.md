@@ -4,7 +4,7 @@ Publisher: Robert Drouin <br>
 Connector Version: 2.1.2 <br>
 Product Vendor: Fireeye <br>
 Product Name: Fireeye Email Threat Prevention <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 Cloud Edition provides RESTful APIs for custom integration. The APIs are provided for Advanced Threats, Email Trace, and Quarantine functionalities
 
