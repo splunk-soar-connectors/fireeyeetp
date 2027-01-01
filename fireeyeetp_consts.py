@@ -1,4 +1,4 @@
-# File: fireeyeetp_consts.py
+# This source file is fireeyeetp_consts.py.
 #
 # Copyright (c) Robert Drouin, 2021-2026
 #

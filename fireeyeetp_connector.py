@@ -1,4 +1,4 @@
-# File: fireeyeetp_connector.py
+# This source file is fireeyeetp_connector.py.
 #
 # Copyright (c) Robert Drouin, 2021-2026
 #
@@ -1667,10 +1667,7 @@ class FireeyeEtpConnector(BaseConnector):
 
 
 def main():
-    # import pudb
     import argparse
-
-    # pudb.set_trace()
 
     argparser = argparse.ArgumentParser()
 
