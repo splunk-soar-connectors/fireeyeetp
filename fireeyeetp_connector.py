@@ -1534,10 +1534,8 @@ class FireeyeEtpConnector(BaseConnector):
                 for a in x:
                     flatten(x[a], a)
             elif type(x) is list:
-                i = 0
                 for a in x:
                     flatten(a, name)
-                    i += 1
             else:
                 out[name] = x
 
